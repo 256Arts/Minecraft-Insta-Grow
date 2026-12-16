@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "insta_grow",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Insta Grow",
   "description": "Bone meal a sapling, or sneak-place one, and it becomes a full tree instantly.",
   "authors": ["256ArtsDeveloper"],

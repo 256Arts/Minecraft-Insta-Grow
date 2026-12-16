@@ -1,7 +1,7 @@
 # Insta Grow — data pack
 
-Minecraft Java 26.3 data pack. Namespace `insta_grow`. Repo root is the pack root.
-`pack.mcmeta` carries `min_format` / `max_format` only (floats, 26.3 = 121.0);
+Minecraft Java 26.3–26.4 data pack. Namespace `insta_grow`. Repo root is the pack root.
+`pack.mcmeta` carries `min_format` / `max_format` only (floats, 26.3 = 121.0, 26.4 = 129.0);
 `pack_format` and `supported_formats` are the pre-1.21.9 spelling and are deliberately
 absent, because they are only required below format 82. 26.3 rewrote the
 loot-condition and advancement schemas — `type` instead of `condition`, and a single

@@ -101,7 +101,7 @@ version floor comes from `depends.minecraft` in `fabric/fabric.mod.json` and the
 `versionRange`s in `neoforge/neoforge.mods.toml` rather than from `pack.mcmeta`;
 keep them in step.
 
-Requires **Minecraft Java 26.3**.
+Requires **Minecraft Java 26.3 or 26.4**.
 
 26.3 rewrote the schemas this pack's advancements and predicates are written in
 — `type` where `condition` used to go, and a single condition where a list used
@@ -112,7 +112,7 @@ versions are therefore served by release 1.0.0, which stays up.
 
 `pack.mcmeta` carries `min_format` and `max_format` and nothing else. The older
 `pack_format` / `supported_formats` pair is only required below format 82, and
-26.3 is data pack format 121.0. Raise both as new versions land.
+26.3 is data pack format 121.0 and 26.4 is 129.0. Raise `max_format` as new versions land.
 
 ## How it works
 
