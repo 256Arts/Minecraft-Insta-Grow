@@ -34,6 +34,7 @@ jobs:
           . ./version.sh
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
+          echo "minecraft_min=$minecraft_min" >> "$GITHUB_OUTPUT"
 
       - name: Check the release tag matches the pack version
         env:
@@ -67,9 +68,12 @@ jobs:
           name: ${{ steps.pack.outputs.version }} (data pack)
 
           loaders: datapack
-          # The newest tested version only, from version.sh. pack.mcmeta also
-          # covers 26.3; nothing older, since the advancement schemas changed there.
-          game-versions: ${{ steps.pack.outputs.minecraft }}
+          # Every release the pack runs on, oldest to newest tested (both from
+          # version.sh). The filter has to be releases alone: mc-publish's default
+          # also applies min-major and min-minor, which cut a range to its first
+          # minor version.
+          game-versions: ">=${{ steps.pack.outputs.minecraft_min }} <=${{ steps.pack.outputs.minecraft }}"
+          game-version-filter: releases
           # A single flag value, not a list: mc-publish parses this as one
           # LoaderEnvironmentType, and "both" means required on client and server.
           environment: both
@@ -103,7 +107,8 @@ jobs:
           loaders: |
             fabric
             neoforge
-          game-versions: ${{ steps.pack.outputs.minecraft }}
+          game-versions: ">=${{ steps.pack.outputs.minecraft_min }} <=${{ steps.pack.outputs.minecraft }}"
+          game-version-filter: releases
           environment: both
 
           modrinth-id: ${{ vars.MODRINTH_ID }}

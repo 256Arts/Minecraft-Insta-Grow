@@ -110,8 +110,11 @@ version because a Modrinth version installs its primary file only — a jar atta
 data pack version is a supplementary download nothing can install — and a project cannot
 hold two versions with the same number, hence the semver build suffixes. The GitHub
 release is its own last step, with generated notes, so neither site step names it.
-`loaders`, `game-versions` (`minecraft` from `version.sh`, which also suffixes both
-file names — bump it with `pack.mcmeta`) and `environment` (`both` — a single flag
+`loaders`, `game-versions` (every release from `minecraft_min` to `minecraft`, both
+in `version.sh`: `minecraft` also suffixes both file names and moves with `max_format`,
+`minecraft_min` is read from `depends.minecraft` and moves with `min_format`; paired
+with `game-version-filter: releases`, since mc-publish's default filter cuts a range
+to its first minor version) and `environment` (`both` — a single flag
 value, not a list, or the run dies on `Cannot convert "environment" to
 "LoaderEnvironmentType"`) are all explicit rather than inferred: mc-publish reads
 metadata from one file only, and half of what ships here is a bare zip. Modrinth and
