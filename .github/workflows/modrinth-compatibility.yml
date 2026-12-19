@@ -1,0 +1,84 @@
+name: Add Modrinth compatibility
+
+on:
+  workflow_dispatch:
+    inputs:
+      minecraft_version:
+        description: Tested Minecraft release to add (e.g. 26.4.1)
+        required: true
+        type: string
+      version_ids:
+        description: Comma-separated Modrinth version IDs for Insta Grow and/or Letter Banners
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: modrinth-compatibility
+
+jobs:
+  add-label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Add the tested release without replacing other labels
+        env:
+          MINECRAFT_VERSION: ${{ inputs.minecraft_version }}
+          MODRINTH_VERSION_IDS: ${{ inputs.version_ids }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from urllib.error import HTTPError
+          from urllib.request import Request, urlopen
+
+          allowed_projects = {"u1sw4GTQ", "DONWXw7I"}  # Insta Grow, Letter Banners
+          target = os.environ["MINECRAFT_VERSION"].strip()
+          ids = list(dict.fromkeys(v.strip() for v in os.environ["MODRINTH_VERSION_IDS"].split(",")))
+          token = os.environ["MODRINTH_TOKEN"]
+          if not all(re.fullmatch(r"[A-Za-z0-9]{8}", v) for v in ids):
+              raise SystemExit("Provide comma-separated Modrinth version IDs (eight characters each).")
+          if not token:
+              raise SystemExit("MODRINTH_TOKEN is not configured.")
+
+          def api(path, labels=None):
+              headers = {
+                  "User-Agent": "256Arts/Minecraft-Modrinth-Compatibility (github.com/256Arts/Minecraft-Insta-Grow)",
+                  "Cache-Control": "no-cache",
+              }
+              body = None
+              if labels is not None:
+                  headers.update(Authorization=token, **{"Content-Type": "application/json"})
+                  body = json.dumps({"game_versions": labels}).encode()
+              request = Request(f"https://api.modrinth.com/v2/{path}", data=body, headers=headers,
+                                method="GET" if body is None else "PATCH")
+              try:
+                  with urlopen(request, timeout=15) as response:
+                      return json.load(response) if body is None else None
+              except HTTPError as error:
+                  raise SystemExit(f"Modrinth {request.method} {path} failed: HTTP {error.code}") from None
+
+          if not any(v["version"] == target and v["version_type"] == "release"
+                     for v in api("tag/game_version")):
+              raise SystemExit("Choose a Minecraft release listed on Modrinth.")
+
+          # Validate the full batch before editing any listing.
+          versions = [api(f"version/{version_id}") for version_id in ids]
+          for version in versions:
+              if version["project_id"] not in allowed_projects:
+                  raise SystemExit(f"{version['id']} does not belong to Insta Grow or Letter Banners.")
+
+          for version in versions:
+              path = f"version/{version['id']}"
+              previous = version["game_versions"]
+              if target in previous:
+                  print(f"{version['id']}: {target} already listed")
+                  continue
+              expected = [*previous, target]
+              api(path, expected)
+              if not set(expected).issubset(api(path)["game_versions"]):
+                  raise SystemExit(f"Could not verify all labels for {version['id']}.")
+              print(f"{version['id']}: added and verified {target}")
+          PY

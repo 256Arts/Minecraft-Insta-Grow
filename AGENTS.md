@@ -122,6 +122,11 @@ CurseForge come from `vars.MODRINTH_ID` / `vars.CURSEFORGE_ID` plus the matching
 secrets; mc-publish skips a platform whose token is unset, so an unconfigured repo
 still publishes to the GitHub release.
 
+For a tested Minecraft patch that works with existing downloads, run the manual
+`Add Modrinth compatibility` action instead of tagging a release. Pass the Minecraft
+version and the exact Modrinth version IDs for Insta Grow and/or Letter Banners.
+It adds the game version without removing existing labels, rebuilding, or uploading.
+
 The data pack step is Modrinth-only on purpose. mc-publish appends CurseForge's
 Client/Server ids from the environment group only when it also resolved at least one
 mod loader id (`loaderIds.length ? gameVersionIds.concat(loaderIds, environmentIds,
